@@ -32,8 +32,10 @@ Konversi Word/Excel/PowerPoint ke PDF memakai Microsoft Office kalau terpasang. 
 
 ### macOS
 
-1. Klik dua kali file `.dmg`, lalu seret **PDFOfficeConverter** ke folder **Applications**.
-2. Pertama kali: buka Applications, **klik kanan** PDFOfficeConverter > **Open** > **Open**. Kalau tetap ditolak, buka **System Settings > Privacy & Security**, gulir ke bawah, klik **Open Anyway**.
+1. Klik dua kali file `.dmg`, lalu seret **PDFOfficeConverter** ke folder **Applications**. Setelah itu eject disk "PDF Office Converter" dari sidebar Finder.
+2. Buka pertama kali. Langkah ini cuma perlu sekali, karena aplikasinya belum punya sertifikat Apple berbayar:
+   - **macOS 15 Sequoia atau lebih baru:** klik dua kali aplikasinya, lalu klik **Done** di peringatan. Buka **System Settings > Privacy & Security**, gulir ke bawah, klik **Open Anyway**, masukkan password, lalu klik **Open Anyway** lagi.
+   - **macOS 12–14:** di Applications, **klik kanan** aplikasinya > **Open** > **Open**.
 3. Kalau muncul pesan aplikasi "rusak" (damaged), buka Terminal lalu jalankan:
    ```
    xattr -cr /Applications/PDFOfficeConverter.app
