@@ -36,11 +36,11 @@ jobs:
           if ($p.ExitCode -ne 0) { throw "selftest failed: $($p.ExitCode)" }
       - name: Package
         shell: pwsh
-        run: Compress-Archive -Path dist\PDFOfficeConverter.exe -DestinationPath PDFOfficeConverter-Windows.zip
+        run: Copy-Item dist\PDFOfficeConverter.exe PDFOfficeConverter-Windows.exe
       - uses: actions/upload-artifact@v4
         with:
           name: PDFOfficeConverter-Windows
-          path: PDFOfficeConverter-Windows.zip
+          path: PDFOfficeConverter-Windows.exe
 
   macos:
     strategy:
@@ -69,15 +69,25 @@ jobs:
           codesign --force --deep --sign - dist/PDFOfficeConverter.app
       - name: Self test
         run: dist/PDFOfficeConverter.app/Contents/MacOS/PDFOfficeConverter --selftest
-      - name: Package
-        run: ditto -c -k --keepParent dist/PDFOfficeConverter.app PDFOfficeConverter-macOS-${{ matrix.arch }}.zip
+      - name: Package (.dmg)
+        run: |
+          # Satu file .dmg: buka, lalu seret aplikasi ke Applications.
+          mkdir -p dmg
+          cp -R dist/PDFOfficeConverter.app dmg/
+          ln -s /Applications dmg/Applications
+          for i in 1 2 3; do
+            hdiutil create -volname "PDF Office Converter" -srcfolder dmg -ov -format UDZO \
+              PDFOfficeConverter-macOS-${{ matrix.arch }}.dmg && break
+            sleep 5
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: PDFOfficeConverter-macOS-${{ matrix.arch }}
-          path: PDFOfficeConverter-macOS-${{ matrix.arch }}.zip
+          path: PDFOfficeConverter-macOS-${{ matrix.arch }}.dmg
 
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    # Tetap rilis walau build Mac Intel gagal; file yang berhasil tetap diunggah.
+    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/v') && needs.windows.result == 'success' }}
     needs: [windows, macos]
     runs-on: ubuntu-latest
     steps:
@@ -87,12 +97,15 @@ jobs:
           merge-multiple: true
       - uses: softprops/action-gh-release@v2
         with:
-          files: artifacts/*.zip
+          files: |
+            artifacts/*.exe
+            artifacts/*.dmg
           generate_release_notes: true
           body: |
             ## Download
-            - **Windows**: `PDFOfficeConverter-Windows.zip` -> ekstrak, jalankan `PDFOfficeConverter.exe`
-            - **Mac M1/M2/M3/M4**: `PDFOfficeConverter-macOS-AppleSilicon.zip`
-            - **Mac Intel**: `PDFOfficeConverter-macOS-Intel.zip`
+            Cukup unduh **satu file** sesuai komputer:
+            - **Windows**: `PDFOfficeConverter-Windows.exe` -> klik dua kali
+            - **Mac (M1/M2/M3/M4)**: `PDFOfficeConverter-macOS-AppleSilicon.dmg`
+            - **Mac Intel lama**: `PDFOfficeConverter-macOS-Intel.dmg`
 
             Cara membuka di Mac dan Windows pertama kali: lihat README.

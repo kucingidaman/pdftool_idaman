@@ -25,6 +25,14 @@ codesign --force --deep --sign - "dist/PDFOfficeConverter.app" 2>/dev/null || tr
 echo "Uji hasil build..."
 "dist/PDFOfficeConverter.app/Contents/MacOS/PDFOfficeConverter" --selftest
 
+echo "Membuat file .dmg..."
+rm -rf dist/dmg dist/PDFOfficeConverter.dmg
+mkdir -p dist/dmg
+cp -R dist/PDFOfficeConverter.app dist/dmg/
+ln -s /Applications dist/dmg/Applications
+hdiutil create -volname "PDF Office Converter" -srcfolder dist/dmg -ov -format UDZO dist/PDFOfficeConverter.dmg
+rm -rf dist/dmg
+
 echo
-echo "Build selesai: dist/PDFOfficeConverter.app"
+echo "Build selesai: dist/PDFOfficeConverter.dmg (satu file, siap dibagikan)"
 echo "Untuk konversi Word/Excel/PowerPoint ke PDF, install LibreOffice: brew install --cask libreoffice"

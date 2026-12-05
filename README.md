@@ -12,26 +12,28 @@ Tampilan otomatis memakai Bahasa Indonesia kalau bahasa sistem Indonesia/Melayu,
 
 ## Download
 
-Buka halaman **[Releases](https://github.com/kucingidaman/pdftool_idaman/releases/latest)**, lalu unduh sesuai komputer:
+Buka halaman **[Releases](https://github.com/kucingidaman/pdftool_idaman/releases/latest)** dan unduh **satu file** saja:
 
-- **Windows 10/11**: `PDFOfficeConverter-Windows.zip`
-- **Mac M1/M2/M3/M4**: `PDFOfficeConverter-macOS-AppleSilicon.zip`
-- **Mac Intel** (Mac sebelum akhir 2020): `PDFOfficeConverter-macOS-Intel.zip`
+| Komputer | File |
+|---|---|
+| Windows 10/11 | `PDFOfficeConverter-Windows.exe` |
+| Mac M1/M2/M3/M4 | `PDFOfficeConverter-macOS-AppleSilicon.dmg` |
+| Mac Intel (sebelum akhir 2020) | `PDFOfficeConverter-macOS-Intel.dmg` |
 
-Tidak yakin jenis Mac-nya? Klik menu Apple > **About This Mac**. Kalau tertulis "Chip Apple M...", pilih AppleSilicon. Kalau "Processor Intel...", pilih Intel.
+Tidak yakin jenis Mac-nya? Klik menu Apple > **About This Mac**. "Chip Apple M..." berarti AppleSilicon, "Processor Intel..." berarti Intel.
 
 ### Windows
 
-1. Ekstrak zip, jalankan `PDFOfficeConverter.exe`.
+1. Klik dua kali `PDFOfficeConverter-Windows.exe`. Tidak perlu install.
 2. Kalau muncul "Windows protected your PC", klik **More info** > **Run anyway**. Ini muncul karena aplikasinya belum punya sertifikat berbayar, bukan karena virus.
-3. Saat pertama dibuka, perlu beberapa detik sebelum jendelanya muncul.
+3. Saat dibuka, perlu beberapa detik sebelum jendelanya muncul.
 
 Konversi Word/Excel/PowerPoint ke PDF memakai Microsoft Office kalau terpasang. Kalau tidak ada, pasang [LibreOffice](https://www.libreoffice.org/download/) (gratis).
 
 ### macOS
 
-1. Klik dua kali file zip, lalu seret `PDFOfficeConverter.app` ke folder **Applications**.
-2. Pertama kali: **klik kanan** aplikasinya > **Open** > **Open**. Kalau tetap ditolak, buka **System Settings > Privacy & Security**, gulir ke bawah, klik **Open Anyway**.
+1. Klik dua kali file `.dmg`, lalu seret **PDFOfficeConverter** ke folder **Applications**.
+2. Pertama kali: buka Applications, **klik kanan** PDFOfficeConverter > **Open** > **Open**. Kalau tetap ditolak, buka **System Settings > Privacy & Security**, gulir ke bawah, klik **Open Anyway**.
 3. Kalau muncul pesan aplikasi "rusak" (damaged), buka Terminal lalu jalankan:
    ```
    xattr -cr /Applications/PDFOfficeConverter.app

@@ -6,7 +6,7 @@ PDF & Office Converter, aplikasi desktop untuk Windows dan macOS (Linux juga jal
 ## Commands
 - Jalankan dari source: `python main.py`
 - Build Windows: `build.bat` -> `dist\PDFOfficeConverter.exe`
-- Build macOS: `./build_mac.sh` -> `dist/PDFOfficeConverter.app`
+- Build macOS: `./build_mac.sh` -> `dist/PDFOfficeConverter.dmg` (berisi .app)
 - Uji tanpa GUI: `python main.py --selftest` (juga dipakai CI pada exe/app hasil build)
 - Rilis: push tag `vX.Y.Z` -> `.github/workflows/build.yml` build Windows + macOS (Apple Silicon & Intel) dan unggah ke Releases
 - Install deps: `.venv\Scripts\python.exe -m pip install -r requirements.txt` (macOS: `.venv/bin/python -m pip install -r requirements.txt`)
@@ -20,7 +20,7 @@ PDF & Office Converter, aplikasi desktop untuk Windows dan macOS (Linux juga jal
 ## Git
 - Remote: https://github.com/kucingidaman/pdftool_idaman
 - Push source updates to `master` after every change.
-- Exe/app is not committed to repo (too large). Upload as GitHub release asset instead.
+- Exe/dmg is not committed to repo (too large). Dibagikan sebagai satu file per platform di GitHub Releases (`.exe` Windows, `.dmg` macOS).
 
 ## Notes
 - Office ke PDF: Windows pakai Microsoft Office (COM), fallback LibreOffice. macOS/Linux pakai LibreOffice. Path soffice bisa di-set lewat env `SOFFICE_PATH`.
