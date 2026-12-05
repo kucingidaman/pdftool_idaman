@@ -22,6 +22,9 @@ echo "Build aplikasi..."
 # Tanda tangan ad-hoc agar bisa dibuka di Mac lain tanpa error "rusak".
 codesign --force --deep --sign - "dist/PDFOfficeConverter.app" 2>/dev/null || true
 
+echo "Uji hasil build..."
+"dist/PDFOfficeConverter.app/Contents/MacOS/PDFOfficeConverter" --selftest
+
 echo
 echo "Build selesai: dist/PDFOfficeConverter.app"
 echo "Untuk konversi Word/Excel/PowerPoint ke PDF, install LibreOffice: brew install --cask libreoffice"

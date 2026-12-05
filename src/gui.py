@@ -7,7 +7,7 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-from PySide6.QtCore import QObject, Qt, QThread, QUrl, Signal
+from PySide6.QtCore import QLocale, QObject, Qt, QThread, QUrl, Signal
 from PySide6.QtGui import QDesktopServices, QFont, QFontDatabase, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QApplication, QCheckBox, QComboBox, QFileDialog, QGroupBox, QHBoxLayout,
@@ -19,9 +19,9 @@ from .converters import (
     IS_MAC, OUTPUT_FORMATS, SUPPORTED_INPUT, compatible_outputs, get_input_kind,
     office_backend_available, run_job,
 )
+from .i18n import detect_lang, get_lang, set_lang, tr
 
 APP_NAME = "PDF & Office Converter"
-KIND_LABEL = {"pdf": "PDF", "image": "gambar", "office": "Office", "unknown": "lainnya"}
 
 
 class WorkerSignals(QObject):
@@ -117,12 +117,12 @@ class MainWindow(QMainWindow):
         title.setFont(title_font)
         layout.addWidget(title)
 
-        input_group = QGroupBox("Input")
+        input_group = QGroupBox(tr("grp_input"))
         input_layout = QVBoxLayout(input_group)
         btn_row = QHBoxLayout()
-        self.btn_files = QPushButton("Pilih File")
-        self.btn_folder = QPushButton("Pilih Folder")
-        self.btn_clear = QPushButton("Kosongkan")
+        self.btn_files = QPushButton(tr("btn_files"))
+        self.btn_folder = QPushButton(tr("btn_folder"))
+        self.btn_clear = QPushButton(tr("btn_clear"))
         self.btn_files.clicked.connect(self._pick_files)
         self.btn_folder.clicked.connect(self._pick_folder)
         self.btn_clear.clicked.connect(self._clear_inputs)
@@ -136,20 +136,20 @@ class MainWindow(QMainWindow):
         input_layout.addWidget(self.input_label)
         layout.addWidget(input_group)
 
-        mode_group = QGroupBox("Mode")
+        mode_group = QGroupBox(tr("grp_mode"))
         mode_layout = QHBoxLayout(mode_group)
-        mode_layout.addWidget(QLabel("Aksi:"))
+        mode_layout.addWidget(QLabel(tr("lbl_action")))
         self.mode_combo = QComboBox()
-        self.mode_combo.addItem("Konversi", "convert")
-        self.mode_combo.addItem("Gabung jadi 1 PDF", "merge")
-        self.mode_combo.addItem("Pisah PDF per halaman", "split")
-        self.mode_combo.addItem("Kompres PDF", "compress")
+        self.mode_combo.addItem(tr("mode_convert"), "convert")
+        self.mode_combo.addItem(tr("mode_merge"), "merge")
+        self.mode_combo.addItem(tr("mode_split"), "split")
+        self.mode_combo.addItem(tr("mode_compress"), "compress")
         self.mode_combo.currentIndexChanged.connect(self._on_mode_changed)
         mode_layout.addWidget(self.mode_combo)
         mode_layout.addStretch()
         layout.addWidget(mode_group)
 
-        format_group = QGroupBox("Format Output")
+        format_group = QGroupBox(tr("grp_format"))
         format_layout = QHBoxLayout(format_group)
         self.format_checks: Dict[str, QCheckBox] = {}
         for fmt in OUTPUT_FORMATS:
@@ -161,44 +161,44 @@ class MainWindow(QMainWindow):
         self.format_group = format_group
         layout.addWidget(format_group)
 
-        output_group = QGroupBox("Output")
+        output_group = QGroupBox(tr("grp_output"))
         output_layout = QVBoxLayout(output_group)
         name_row = QHBoxLayout()
-        name_row.addWidget(QLabel("Nama folder output:"))
-        self.folder_name_edit = QLineEdit("Converted")
+        name_row.addWidget(QLabel(tr("lbl_folder_name")))
+        self.folder_name_edit = QLineEdit(tr("default_folder_name"))
         name_row.addWidget(self.folder_name_edit)
         output_layout.addLayout(name_row)
         folder_row = QHBoxLayout()
-        self.btn_output = QPushButton("Pilih Folder Output")
+        self.btn_output = QPushButton(tr("btn_output"))
         self.btn_output.clicked.connect(self._pick_output_folder)
         folder_row.addWidget(self.btn_output)
-        self.output_label = QLabel("Belum dipilih (default: di sebelah file/folder input)")
+        self.output_label = QLabel(tr("output_default"))
         self.output_label.setWordWrap(True)
         folder_row.addWidget(self.output_label, 1)
         output_layout.addLayout(folder_row)
         layout.addWidget(output_group)
 
-        settings_group = QGroupBox("Pengaturan")
+        settings_group = QGroupBox(tr("grp_settings"))
         settings_layout = QHBoxLayout(settings_group)
-        settings_layout.addWidget(QLabel("DPI:"))
+        settings_layout.addWidget(QLabel(tr("lbl_dpi")))
         self.dpi_spin = QSpinBox()
         self.dpi_spin.setRange(72, 1200)
         self.dpi_spin.setValue(200)
-        self.dpi_spin.setToolTip("Resolusi PDF ke gambar/PPTX. 150-200 cukup untuk layar, 300 untuk cetak.")
+        self.dpi_spin.setToolTip(tr("tip_dpi"))
         settings_layout.addWidget(self.dpi_spin)
-        settings_layout.addWidget(QLabel("Kualitas JPG:"))
+        settings_layout.addWidget(QLabel(tr("lbl_quality")))
         self.quality_spin = QSpinBox()
         self.quality_spin.setRange(50, 100)
         self.quality_spin.setValue(90)
         settings_layout.addWidget(self.quality_spin)
-        settings_layout.addWidget(QLabel("Kompresi:"))
+        settings_layout.addWidget(QLabel(tr("lbl_compress")))
         self.compress_combo = QComboBox()
-        self.compress_combo.addItem("Sedang", "medium")
-        self.compress_combo.addItem("Tinggi (file kecil)", "high")
-        self.compress_combo.addItem("Lossless", "lossless")
-        self.compress_combo.setToolTip("Sedang/Tinggi memperkecil resolusi gambar di dalam PDF.")
+        self.compress_combo.addItem(tr("cmp_medium"), "medium")
+        self.compress_combo.addItem(tr("cmp_high"), "high")
+        self.compress_combo.addItem(tr("cmp_lossless"), "lossless")
+        self.compress_combo.setToolTip(tr("tip_compress"))
         settings_layout.addWidget(self.compress_combo)
-        settings_layout.addWidget(QLabel("Proses paralel:"))
+        settings_layout.addWidget(QLabel(tr("lbl_workers")))
         self.workers_spin = QSpinBox()
         cpu = os.cpu_count() or 2
         self.workers_spin.setRange(1, max(2, cpu))
@@ -208,7 +208,7 @@ class MainWindow(QMainWindow):
         layout.addWidget(settings_group)
 
         action_row = QHBoxLayout()
-        self.btn_start = QPushButton("Mulai")
+        self.btn_start = QPushButton(tr("btn_start"))
         self.btn_start.setMinimumHeight(40)
         self.btn_start.setDefault(True)
         self.btn_start.setStyleSheet(
@@ -217,11 +217,11 @@ class MainWindow(QMainWindow):
             "QPushButton:disabled{background:#D6D3D1;color:#57534E}"
         )
         self.btn_start.clicked.connect(self._start)
-        self.btn_cancel = QPushButton("Batal")
+        self.btn_cancel = QPushButton(tr("btn_cancel"))
         self.btn_cancel.setMinimumHeight(40)
         self.btn_cancel.setEnabled(False)
         self.btn_cancel.clicked.connect(self._cancel)
-        self.btn_open = QPushButton("Buka Folder Hasil")
+        self.btn_open = QPushButton(tr("btn_open"))
         self.btn_open.setMinimumHeight(40)
         self.btn_open.setEnabled(False)
         self.btn_open.clicked.connect(self._open_output)
@@ -238,7 +238,7 @@ class MainWindow(QMainWindow):
 
         self.log = QPlainTextEdit()
         self.log.setReadOnly(True)
-        self.log.setPlaceholderText("Log muncul di sini. Bisa juga seret file/folder ke jendela ini.")
+        self.log.setPlaceholderText(tr("log_placeholder"))
         self.log.setFont(QFontDatabase.systemFont(QFontDatabase.SystemFont.FixedFont))
         layout.addWidget(self.log, 1)
 
@@ -259,8 +259,8 @@ class MainWindow(QMainWindow):
 
     def _pick_files(self):
         patterns = " ".join(f"*.{e}" for e in SUPPORTED_INPUT)
-        filters = f"File didukung ({patterns});;Semua file (*)"
-        paths, _ = QFileDialog.getOpenFileNames(self, "Pilih File", "", filters)
+        filters = f"{tr('filter_supported')} ({patterns});;{tr('filter_all')} (*)"
+        paths, _ = QFileDialog.getOpenFileNames(self, tr("dlg_pick_files"), "", filters)
         for p in paths:
             path = Path(p)
             if get_input_kind(path) != "unknown":
@@ -268,7 +268,7 @@ class MainWindow(QMainWindow):
         self._refresh_input_label()
 
     def _pick_folder(self):
-        folder = QFileDialog.getExistingDirectory(self, "Pilih Folder")
+        folder = QFileDialog.getExistingDirectory(self, tr("dlg_pick_folder"))
         if folder:
             self._scan_folder(Path(folder))
             self._refresh_input_label()
@@ -309,17 +309,17 @@ class MainWindow(QMainWindow):
 
     def _refresh_input_label(self):
         if not self.input_entries:
-            self.input_label.setText("Belum ada file. Pilih file/folder atau seret ke jendela ini.")
+            self.input_label.setText(tr("input_empty"))
             return
         kinds: Dict[str, int] = {}
         for path, _ in self.input_entries:
             kind = get_input_kind(path)
             kinds[kind] = kinds.get(kind, 0) + 1
-        kind_text = ", ".join(f"{v} {KIND_LABEL.get(k, k)}" for k, v in kinds.items())
-        self.input_label.setText(f"{len(self.input_entries)} file ({kind_text})")
+        kind_text = ", ".join(f"{v} {tr('kind_' + k)}" for k, v in kinds.items())
+        self.input_label.setText(tr("input_count", n=len(self.input_entries), kinds=kind_text))
 
     def _pick_output_folder(self):
-        folder = QFileDialog.getExistingDirectory(self, "Pilih Folder Output")
+        folder = QFileDialog.getExistingDirectory(self, tr("dlg_pick_output"))
         if folder:
             self.output_parent = Path(folder)
             self.output_label.setText(str(self.output_parent))
@@ -343,25 +343,22 @@ class MainWindow(QMainWindow):
 
     def _validate(self) -> bool:
         if not self.input_entries:
-            QMessageBox.warning(self, "Input kosong", "Pilih file atau folder dulu.")
+            QMessageBox.warning(self, tr("warn_no_input_t"), tr("warn_no_input"))
             return False
         folder_name = self.folder_name_edit.text().strip()
         if not folder_name or any(c in folder_name for c in '<>:"/\\|?*'):
-            QMessageBox.warning(self, "Nama folder", "Isi nama folder output yang valid.")
+            QMessageBox.warning(self, tr("warn_name_t"), tr("warn_name"))
             return False
         mode = self.mode_combo.currentData()
         if mode == "convert":
             if not any(cb.isChecked() for cb in self.format_checks.values()):
-                QMessageBox.warning(self, "Format", "Pilih minimal satu format output.")
+                QMessageBox.warning(self, tr("warn_format_t"), tr("warn_format"))
                 return False
         needs_office = any(get_input_kind(p) == "office" for p, _ in self.input_entries) and (
             mode == "merge" or (mode == "convert" and self.format_checks["pdf"].isChecked()))
         if needs_office and not office_backend_available():
-            hint = ("Install LibreOffice dari libreoffice.org (gratis)."
-                    if sys.platform != "win32" else "Install Microsoft Office atau LibreOffice.")
-            ans = QMessageBox.question(
-                self, "Office ke PDF",
-                f"Konversi file Office butuh aplikasi tambahan.\n{hint}\n\nLanjut tanpa file Office?")
+            hint = tr("office_hint_win") if sys.platform == "win32" else tr("office_hint_other")
+            ans = QMessageBox.question(self, tr("office_t"), tr("office_ask", hint=hint))
             if ans != QMessageBox.StandardButton.Yes:
                 return False
         return True
@@ -406,6 +403,9 @@ class MainWindow(QMainWindow):
                     jobs.append({"type": "compress", "input": input_path, "level": level,
                                  "output_path": out_dir_for(rel) / input_path.name})
 
+        lang = get_lang()
+        for job in jobs:
+            job["lang"] = lang
         # Jangan pernah menimpa file sumber.
         sources = {os.path.normcase(str(p.resolve())) for p, _ in self.input_entries}
         for job in jobs:
@@ -431,13 +431,13 @@ class MainWindow(QMainWindow):
             return
         jobs = self._build_jobs()
         if not jobs:
-            QMessageBox.warning(self, "Tidak ada job", "Tidak ada file yang bisa diproses dengan pilihan ini.")
+            QMessageBox.warning(self, tr("no_jobs_t"), tr("no_jobs"))
             return
         base_output = self._base_output()
         try:
             base_output.mkdir(parents=True, exist_ok=True)
         except OSError as e:
-            QMessageBox.critical(self, "Folder output", f"Tidak bisa membuat folder output:\n{e}")
+            QMessageBox.critical(self, tr("out_err_t"), tr("out_err", err=e))
             return
         self._set_running(True)
         self.progress.setRange(0, len(jobs))
@@ -445,14 +445,14 @@ class MainWindow(QMainWindow):
         self.log.clear()
         self._completed = 0
         self._total_jobs = len(jobs)
-        self._log(f"Memulai {len(jobs)} job dengan {min(self.workers_spin.value(), len(jobs))} proses...")
-        self._log(f"Output: {base_output}")
+        self._log(tr("log_start", n=len(jobs), w=min(self.workers_spin.value(), len(jobs))))
+        self._log(tr("log_output", path=base_output))
         self._thread = ConversionThread(jobs, self.workers_spin.value(), self.signals, self)
         self._thread.start()
 
     def _cancel(self):
         if self._thread and self._thread.isRunning():
-            self._log("Membatalkan... job yang sedang berjalan diselesaikan dulu.")
+            self._log(tr("log_cancel"))
             self.btn_cancel.setEnabled(False)
             self._thread.cancel()
 
@@ -469,11 +469,11 @@ class MainWindow(QMainWindow):
         self.progress.setValue(self._completed)
 
     def _on_file_done(self, msg: str):
-        self._log(f"OK     {msg}")
+        self._log(tr("log_ok", msg=msg))
         self._step()
 
     def _on_file_error(self, name: str, error: str):
-        self._log(f"GAGAL  {name}: {error}")
+        self._log(tr("log_fail", name=name, err=error))
         self._step()
 
     def _on_all_done(self, ok: int, fail: int, seconds: float, cancelled: bool):
@@ -481,8 +481,7 @@ class MainWindow(QMainWindow):
         self.btn_open.setEnabled(True)
         if not cancelled:
             self.progress.setValue(self.progress.maximum())
-        status = "Dibatalkan" if cancelled else "Selesai"
-        self._log(f"{status}: {ok} berhasil, {fail} gagal, {seconds:.1f} detik.")
+        self._log(tr("log_cancelled" if cancelled else "log_done", ok=ok, fail=fail, sec=seconds))
 
     def _open_output(self):
         path = self._base_output()
@@ -494,7 +493,7 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self, event):
         if self._thread and self._thread.isRunning():
-            ans = QMessageBox.question(self, "Keluar", "Proses masih berjalan. Batalkan dan keluar?")
+            ans = QMessageBox.question(self, tr("quit_t"), tr("quit_ask"))
             if ans != QMessageBox.StandardButton.Yes:
                 event.ignore()
                 return
@@ -508,6 +507,7 @@ def main():
         QApplication.setHighDpiScaleFactorRoundingPolicy(Qt.HighDpiScaleFactorRoundingPolicy.PassThrough)
     app = QApplication(sys.argv)
     app.setApplicationName(APP_NAME)
+    set_lang(detect_lang(QLocale.system().name()))
     if not IS_MAC:
         app.setStyle("Fusion")  # macOS pakai gaya native
     window = MainWindow()

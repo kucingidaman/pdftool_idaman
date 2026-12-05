@@ -18,6 +18,8 @@ from typing import List, Optional
 import pymupdf
 from PIL import Image, ImageOps, ImageSequence
 
+from .i18n import set_lang, tr
+
 IS_WINDOWS = sys.platform == "win32"
 IS_MAC = sys.platform == "darwin"
 
@@ -77,10 +79,10 @@ def _open_pdf(path: Path) -> pymupdf.Document:
     try:
         doc = pymupdf.open(path)
     except Exception as e:
-        raise ConversionError(f"PDF tidak bisa dibuka: {e}") from e
+        raise ConversionError(tr("err_open_pdf", err=e)) from e
     if doc.needs_pass:
         doc.close()
-        raise ConversionError("PDF terkunci password")
+        raise ConversionError(tr("err_password"))
     return doc
 
 
@@ -241,7 +243,7 @@ def _pdf_to_pptx(pdf_path: Path, output_path: Path, dpi: int = 150) -> Path:
     prs = Presentation()
     try:
         if len(doc) == 0:
-            raise ConversionError("PDF kosong")
+            raise ConversionError(tr("err_empty_pdf"))
         # Ukuran slide mengikuti halaman pertama agar rasio tidak gepeng.
         first = doc[0].rect
         sw, sh = first.width * EMU_PER_PT, first.height * EMU_PER_PT
@@ -326,7 +328,7 @@ def _image_to_pdf_doc(image_path: Path) -> pymupdf.Document:
         page.insert_image(page.rect, stream=buf.getvalue())
     if len(out) == 0:
         out.close()
-        raise ConversionError("Gambar kosong")
+        raise ConversionError(tr("err_empty_image"))
     return out
 
 
@@ -406,11 +408,11 @@ def _office_to_pdf_libreoffice(input_path: Path, output_path: Path, soffice: str
         try:
             proc = subprocess.run(cmd, capture_output=True, text=True, timeout=600, **kwargs)
         except subprocess.TimeoutExpired as e:
-            raise ConversionError("LibreOffice timeout (>10 menit)") from e
+            raise ConversionError(tr("err_lo_timeout")) from e
         produced = out_dir / f"{input_path.stem}.pdf"
         if not produced.exists():
             detail = (proc.stderr or proc.stdout or "").strip().splitlines()
-            raise ConversionError("LibreOffice gagal: " + (detail[-1] if detail else f"kode {proc.returncode}"))
+            raise ConversionError(tr("err_lo_failed", detail=detail[-1] if detail else f"exit {proc.returncode}"))
         output_path.parent.mkdir(parents=True, exist_ok=True)
         shutil.move(str(produced), str(output_path))
     return output_path
@@ -460,7 +462,7 @@ def _office_to_pdf_msoffice(input_path: Path, output_path: Path) -> Path:
             finally:
                 app.Quit()
         else:
-            raise ConversionError(f"Format Office tidak didukung: {ext}")
+            raise ConversionError(tr("err_office_fmt", ext=ext))
     finally:
         pythoncom.CoUninitialize()
     return output_path
@@ -475,14 +477,13 @@ def _office_to_pdf(input_path: Path, output_path: Path) -> Path:
         try:
             return _office_to_pdf_msoffice(input_path, output_path)
         except ImportError:
-            errors.append("pywin32 tidak tersedia")
+            errors.append(tr("err_no_pywin32"))
         except Exception as e:
             errors.append(f"MS Office: {e}")
     soffice = find_soffice()
     if soffice:
         return _office_to_pdf_libreoffice(input_path, output_path, soffice)
-    hint = "Install Microsoft Office atau LibreOffice." if IS_WINDOWS else \
-        "Install LibreOffice (https://www.libreoffice.org) untuk konversi Office ke PDF."
+    hint = tr("err_no_office") if IS_WINDOWS else tr("err_no_lo")
     raise ConversionError("; ".join(errors + [hint]))
 
 
@@ -508,7 +509,7 @@ def _ensure_pdf(input_path: Path, temp_dir: Path) -> Path:
         return _image_to_pdf(input_path, _unique_path(temp_dir, f"{input_path.stem}.pdf"))
     if kind == "office":
         return _office_to_pdf(input_path, _unique_path(temp_dir, f"{input_path.stem}.pdf"))
-    raise ConversionError(f"Tidak bisa diubah ke PDF: {input_path.name}")
+    raise ConversionError(tr("err_to_pdf", name=input_path.name))
 
 
 def merge_to_pdf(input_paths: List[Path], output_path: Path) -> Path:
@@ -637,28 +638,29 @@ def convert_file(input_path: Path, output_dir: Path, output_format: str,
     elif kind == "office" and output_format == "pdf":
         return [_office_to_pdf(input_path, _unique_path(output_dir, f"{stem}.pdf"))]
 
-    raise ConversionError(f"{input_path.name}: konversi ke {output_format.upper()} tidak didukung")
+    raise ConversionError(tr("err_unsupported", name=input_path.name, fmt=output_format.upper()))
 
 
 def run_job(job: dict) -> str:
     """Dijalankan di proses worker. Mengembalikan pesan sukses."""
+    set_lang(job.get("lang", "en"))
     t = job["type"]
     if t == "convert":
         outs = convert_file(job["input"], job["output_dir"], job["format"], job["dpi"], job["quality"])
-        return f"{job['input'].name} -> {job['format'].upper()} ({len(outs)} file)"
+        return tr("res_convert", name=job["input"].name, fmt=job["format"].upper(), n=len(outs))
     if t == "merge":
         merge_to_pdf(job["inputs"], job["output_path"])
-        return f"Gabung {len(job['inputs'])} file -> {job['output_path'].name}"
+        return tr("res_merge", n=len(job["inputs"]), out=job["output_path"].name)
     if t == "split":
         outs = split_pdf(job["input"], job["output_dir"])
-        return f"Pisah {job['input'].name} -> {len(outs)} halaman"
+        return tr("res_split", name=job["input"].name, n=len(outs))
     if t == "compress":
         before = job["input"].stat().st_size
         out = compress_pdf(job["input"], job["output_path"], job.get("level", "medium"))
         after = out.stat().st_size
         pct = (1 - after / before) * 100 if before else 0
-        return f"Kompres {job['input'].name}: {_fmt_size(before)} -> {_fmt_size(after)} (-{pct:.0f}%)"
-    raise ConversionError(f"Job tidak dikenal: {t}")
+        return tr("res_compress", name=job["input"].name, before=_fmt_size(before), after=_fmt_size(after), pct=max(pct, 0))
+    raise ConversionError(tr("err_unknown_job", t=t))
 
 
 def _fmt_size(n: int) -> str:

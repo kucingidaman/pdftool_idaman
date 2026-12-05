@@ -7,11 +7,14 @@ PDF & Office Converter, aplikasi desktop untuk Windows dan macOS (Linux juga jal
 - Jalankan dari source: `python main.py`
 - Build Windows: `build.bat` -> `dist\PDFOfficeConverter.exe`
 - Build macOS: `./build_mac.sh` -> `dist/PDFOfficeConverter.app`
+- Uji tanpa GUI: `python main.py --selftest` (juga dipakai CI pada exe/app hasil build)
+- Rilis: push tag `vX.Y.Z` -> `.github/workflows/build.yml` build Windows + macOS (Apple Silicon & Intel) dan unggah ke Releases
 - Install deps: `.venv\Scripts\python.exe -m pip install -r requirements.txt` (macOS: `.venv/bin/python -m pip install -r requirements.txt`)
 
 ## Struktur
 - `src/converters.py`: semua logika konversi, tanpa Qt. `run_job()` dijalankan di proses worker.
 - `src/gui.py`: jendela PySide6. Job dikirim ke `ProcessPoolExecutor` (spawn).
+- `src/i18n.py`: teks UI Indonesia/English, dipilih dari bahasa sistem (paksa: env `PDFTOOL_LANG=id|en`). Teks baru wajib ditambah di sini, jangan hardcode.
 - `main.py`: entry point. `multiprocessing.freeze_support()` harus tetap paling awal, kalau tidak build PyInstaller membuka jendela berulang.
 
 ## Git
