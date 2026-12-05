@@ -11,7 +11,12 @@ fi
 
 echo "Install dependencies..."
 .venv/bin/python -m pip install --upgrade pip >/dev/null
-.venv/bin/python -m pip install -r requirements.txt
+REQ=requirements.txt
+if [ "$(uname -m)" = "x86_64" ]; then
+    REQ=requirements-macos-intel.txt  # Mac Intel: versi pustaka yang masih mendukung Intel
+fi
+.venv/bin/python -m pip install -r "$REQ"
+.venv/bin/python -m pip install pyinstaller==6.22.3
 
 echo "Build aplikasi..."
 .venv/bin/python -m PyInstaller --noconfirm --windowed \

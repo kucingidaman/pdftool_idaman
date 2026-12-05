@@ -17,9 +17,10 @@ Buka halaman **[Releases](https://github.com/kucingidaman/pdftool_idaman/release
 | Komputer | File |
 |---|---|
 | Windows 10/11 | `PDFOfficeConverter-Windows.exe` |
-| Mac M1/M2/M3/M4 | `PDFOfficeConverter-macOS.dmg` |
+| Mac M1/M2/M3/M4 (akhir 2020 ke atas) | `PDFOfficeConverter-macOS-AppleSilicon.dmg` |
+| Mac Intel (mis. MacBook 2018), macOS 12 Monterey ke atas | `PDFOfficeConverter-macOS-Intel.dmg` |
 
-Mac Intel (sebelum akhir 2020) belum didukung karena pustaka PDF yang dipakai tidak menyediakan versi untuk Intel. Cek jenis Mac: menu Apple > **About This Mac**, harus tertulis "Chip Apple M...".
+Tidak yakin jenis Mac-nya? Klik menu Apple > **About This Mac**. "Chip Apple M..." berarti AppleSilicon, "Processor Intel..." berarti Intel. Versi macOS juga terlihat di jendela itu.
 
 ### Windows
 

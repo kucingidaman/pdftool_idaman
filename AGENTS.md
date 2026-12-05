@@ -8,8 +8,8 @@ PDF & Office Converter, aplikasi desktop untuk Windows dan macOS (Linux juga jal
 - Build Windows: `build.bat` -> `dist\PDFOfficeConverter.exe`
 - Build macOS: `./build_mac.sh` -> `dist/PDFOfficeConverter.dmg` (berisi .app)
 - Uji tanpa GUI: `python main.py --selftest` (juga dipakai CI pada exe/app hasil build)
-- Mac Intel tidak didukung: PyMuPDF 2.x tidak punya wheel macOS x86_64.
-- Rilis: push tag `vX.Y.Z` -> `.github/workflows/build.yml` build Windows + macOS (Apple Silicon) dan unggah ke Releases
+- Mac Intel (macOS 12+) pakai `requirements-macos-intel.txt` (versi lebih lama: PyMuPDF 1.28.2, PySide6 6.9.3, OpenCV 4.10, pdfplumber 0.11.10). Kode harus tetap kompatibel dengan versi itu. CI memaksa wheel macOS 12 dan menolak biner yang butuh macOS lebih baru.
+- Rilis: push tag `vX.Y.Z` -> `.github/workflows/build.yml` build Windows + macOS (Apple Silicon & Intel) dan unggah ke Releases
 - Install deps: `.venv\Scripts\python.exe -m pip install -r requirements.txt` (macOS: `.venv/bin/python -m pip install -r requirements.txt`)
 
 ## Struktur
