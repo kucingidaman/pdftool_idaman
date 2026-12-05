@@ -34,6 +34,17 @@ jobs:
         run: |
           $p = Start-Process -FilePath dist\PDFOfficeConverter.exe -ArgumentList "--selftest" -Wait -PassThru -NoNewWindow
           if ($p.ExitCode -ne 0) { throw "selftest failed: $($p.ExitCode)" }
+      - name: GUI test
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath dist\PDFOfficeConverter.exe -ArgumentList "--guitest","guitest-output" -Wait -PassThru -NoNewWindow
+          Get-Content guitest-output\guitest-log.txt -ErrorAction SilentlyContinue
+          if ($p.ExitCode -ne 0) { throw "guitest failed: $($p.ExitCode)" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: guitest-Windows
+          path: guitest-output
       - name: Package
         shell: pwsh
         run: Copy-Item dist\PDFOfficeConverter.exe PDFOfficeConverter-Windows.exe
@@ -62,6 +73,18 @@ jobs:
           codesign --force --deep --sign - dist/PDFOfficeConverter.app
       - name: Self test
         run: dist/PDFOfficeConverter.app/Contents/MacOS/PDFOfficeConverter --selftest
+      - name: GUI test
+        run: |
+          set +e
+          dist/PDFOfficeConverter.app/Contents/MacOS/PDFOfficeConverter --guitest guitest-output
+          code=$?
+          cat guitest-output/guitest-log.txt || true
+          exit $code
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: guitest-macOS-AppleSilicon
+          path: guitest-output
       - name: Package (.dmg)
         run: |
           # Satu file .dmg: buka, lalu seret aplikasi ke Applications.
@@ -118,6 +141,18 @@ jobs:
           exit $worst
       - name: Self test
         run: dist/PDFOfficeConverter.app/Contents/MacOS/PDFOfficeConverter --selftest
+      - name: GUI test
+        run: |
+          set +e
+          dist/PDFOfficeConverter.app/Contents/MacOS/PDFOfficeConverter --guitest guitest-output
+          code=$?
+          cat guitest-output/guitest-log.txt || true
+          exit $code
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: guitest-macOS-Intel
+          path: guitest-output
       - name: Package (.dmg)
         run: |
           mkdir -p dmg
@@ -142,6 +177,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           path: artifacts
+          pattern: PDFOfficeConverter-*
           merge-multiple: true
       - uses: softprops/action-gh-release@v2
         with:

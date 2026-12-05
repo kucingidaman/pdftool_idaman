@@ -7,11 +7,11 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-from PySide6.QtCore import QLocale, QObject, Qt, QThread, QUrl, Signal
+from PySide6.QtCore import QByteArray, QItemSelectionModel, QLocale, QObject, QSettings, Qt, QThread, QUrl, Signal
 from PySide6.QtGui import QDesktopServices, QFont, QFontDatabase, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
-    QApplication, QCheckBox, QComboBox, QFileDialog, QGroupBox, QHBoxLayout,
-    QLabel, QLineEdit, QMainWindow, QMessageBox, QPlainTextEdit, QProgressBar,
+    QAbstractItemView, QApplication, QCheckBox, QComboBox, QFileDialog, QGroupBox,
+    QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMainWindow, QMessageBox, QPlainTextEdit, QProgressBar,
     QPushButton, QSpinBox, QVBoxLayout, QWidget,
 )
 
@@ -83,13 +83,59 @@ class ConversionThread(QThread):
             self.signals.all_done.emit(ok, fail, time.perf_counter() - start, self._cancel)
 
 
+class FileList(QListWidget):
+    """Daftar file input. Urutan bisa diubah dengan seret; file dari luar juga bisa diseret masuk."""
+
+    external_drop = Signal(list)
+    delete_pressed = Signal()
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
+        self.setDragDropMode(QAbstractItemView.DragDropMode.InternalMove)
+        self.setDefaultDropAction(Qt.DropAction.MoveAction)
+        self.setAcceptDrops(True)
+        self.setAlternatingRowColors(True)
+
+    def _is_external(self, event) -> bool:
+        return event.source() is not self and event.mimeData().hasUrls()
+
+    def dragEnterEvent(self, event):
+        if self._is_external(event):
+            event.acceptProposedAction()
+        else:
+            super().dragEnterEvent(event)
+
+    def dragMoveEvent(self, event):
+        if self._is_external(event):
+            event.acceptProposedAction()
+        else:
+            super().dragMoveEvent(event)
+
+    def dropEvent(self, event):
+        if self._is_external(event):
+            event.acceptProposedAction()
+            self.external_drop.emit(list(event.mimeData().urls()))
+        else:
+            super().dropEvent(event)
+
+    def keyPressEvent(self, event):
+        if event.key() in (Qt.Key.Key_Delete, Qt.Key.Key_Backspace):
+            self.delete_pressed.emit()
+        else:
+            super().keyPressEvent(event)
+
+
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle(APP_NAME)
         self.setMinimumSize(780, 680)
         self.setAcceptDrops(True)
-        self.input_entries: List[Tuple[Path, Path]] = []
+        ini = os.environ.get("PDFTOOL_SETTINGS")  # dipakai --guitest agar tidak menyentuh pengaturan asli
+        self.settings = (QSettings(ini, QSettings.Format.IniFormat) if ini
+                         else QSettings("kucingidaman", "PDFOfficeConverter"))
+        self._last_dir = ""
         self._seen_paths: set = set()
         self.output_parent: Optional[Path] = None
         self._default_parent: Optional[Path] = None
@@ -101,6 +147,65 @@ class MainWindow(QMainWindow):
         self._completed = 0
         self._total_jobs = 0
         self._build_ui()
+        self._load_settings()
+
+    @property
+    def input_entries(self) -> List[Tuple[Path, Path]]:
+        """(path, rel) sesuai urutan di daftar."""
+        return [self.file_list.item(i).data(Qt.ItemDataRole.UserRole)
+                for i in range(self.file_list.count())]
+
+    # ------------------------------------------------------------------ pengaturan
+    def _load_settings(self):
+        st = self.settings
+
+        def get(key, default, cast):
+            val = st.value(key, default)
+            try:
+                return cast(val)
+            except (TypeError, ValueError):
+                return default
+
+        geo = st.value("geometry")
+        if isinstance(geo, QByteArray):
+            self.restoreGeometry(geo)
+        idx = self.mode_combo.findData(get("mode", "convert", str))
+        if idx >= 0:
+            self.mode_combo.setCurrentIndex(idx)
+        formats = st.value("formats")
+        if formats is not None:
+            if isinstance(formats, str):
+                formats = [formats] if formats else []
+            for fmt, cb in self.format_checks.items():
+                cb.setChecked(fmt in formats)
+        name = get("folder_name", "", str).strip()
+        if name:
+            self.folder_name_edit.setText(name)
+        out = get("output_dir", "", str)
+        if out and Path(out).is_dir():
+            self._set_output_parent(Path(out))
+        self.dpi_spin.setValue(get("dpi", self.dpi_spin.value(), int))
+        self.quality_spin.setValue(get("quality", self.quality_spin.value(), int))
+        idx = self.compress_combo.findData(get("compress", "medium", str))
+        if idx >= 0:
+            self.compress_combo.setCurrentIndex(idx)
+        self.workers_spin.setValue(get("workers", self.workers_spin.value(), int))
+        self._last_dir = get("last_dir", "", str)
+        self._on_mode_changed()
+
+    def _save_settings(self):
+        st = self.settings
+        st.setValue("geometry", self.saveGeometry())
+        st.setValue("mode", self.mode_combo.currentData())
+        st.setValue("formats", [f for f, cb in self.format_checks.items() if cb.isChecked()])
+        st.setValue("folder_name", self.folder_name_edit.text().strip())
+        st.setValue("output_dir", str(self.output_parent) if self.output_parent else "")
+        st.setValue("dpi", self.dpi_spin.value())
+        st.setValue("quality", self.quality_spin.value())
+        st.setValue("compress", self.compress_combo.currentData())
+        st.setValue("workers", self.workers_spin.value())
+        st.setValue("last_dir", self._last_dir)
+        st.sync()
 
     # ------------------------------------------------------------------ UI
     def _build_ui(self):
@@ -128,13 +233,33 @@ class MainWindow(QMainWindow):
         self.btn_clear.clicked.connect(self._clear_inputs)
         btn_row.addWidget(self.btn_files)
         btn_row.addWidget(self.btn_folder)
-        btn_row.addWidget(self.btn_clear)
         btn_row.addStretch()
         input_layout.addLayout(btn_row)
+
+        self.file_list = FileList()
+        self.file_list.setToolTip(tr("tip_list"))
+        self.file_list.setMinimumHeight(120)
+        self.file_list.external_drop.connect(self._add_urls)
+        self.file_list.delete_pressed.connect(self._remove_selected)
+        self.file_list.model().rowsMoved.connect(lambda *_: self._refresh_input_label())
+        input_layout.addWidget(self.file_list, 1)
+
+        list_row = QHBoxLayout()
         self.input_label = QLabel()
         self.input_label.setWordWrap(True)
-        input_layout.addWidget(self.input_label)
-        layout.addWidget(input_group)
+        list_row.addWidget(self.input_label, 1)
+        self.btn_up = QPushButton(tr("btn_up"))
+        self.btn_down = QPushButton(tr("btn_down"))
+        self.btn_sort = QPushButton(tr("btn_sort"))
+        self.btn_remove = QPushButton(tr("btn_remove"))
+        self.btn_up.clicked.connect(lambda: self._move_selected(-1))
+        self.btn_down.clicked.connect(lambda: self._move_selected(1))
+        self.btn_sort.clicked.connect(self._sort_inputs)
+        self.btn_remove.clicked.connect(self._remove_selected)
+        for b in (self.btn_up, self.btn_down, self.btn_sort, self.btn_remove, self.btn_clear):
+            list_row.addWidget(b)
+        input_layout.addLayout(list_row)
+        layout.addWidget(input_group, 2)
 
         mode_group = QGroupBox(tr("grp_mode"))
         mode_layout = QHBoxLayout(mode_group)
@@ -175,6 +300,11 @@ class MainWindow(QMainWindow):
         self.output_label = QLabel(tr("output_default"))
         self.output_label.setWordWrap(True)
         folder_row.addWidget(self.output_label, 1)
+        self.btn_reset_output = QPushButton(tr("btn_reset_output"))
+        self.btn_reset_output.setToolTip(tr("tip_reset_output"))
+        self.btn_reset_output.clicked.connect(lambda: self._set_output_parent(None))
+        self.btn_reset_output.setVisible(False)
+        folder_row.addWidget(self.btn_reset_output)
         output_layout.addLayout(folder_row)
         layout.addWidget(output_group)
 
@@ -240,6 +370,7 @@ class MainWindow(QMainWindow):
         self.log.setReadOnly(True)
         self.log.setPlaceholderText(tr("log_placeholder"))
         self.log.setFont(QFontDatabase.systemFont(QFontDatabase.SystemFont.FixedFont))
+        self.log.setMinimumHeight(90)
         layout.addWidget(self.log, 1)
 
         QShortcut(QKeySequence.StandardKey.Open, self, activated=self._pick_files)
@@ -253,14 +384,19 @@ class MainWindow(QMainWindow):
         if key in self._seen_paths:
             return
         self._seen_paths.add(key)
-        self.input_entries.append((path, rel))
+        item = QListWidgetItem(str(rel))
+        item.setData(Qt.ItemDataRole.UserRole, (path, rel))
+        item.setToolTip(str(path))
+        self.file_list.addItem(item)
         if self._default_parent is None:
             self._default_parent = path.parent
 
     def _pick_files(self):
         patterns = " ".join(f"*.{e}" for e in SUPPORTED_INPUT)
         filters = f"{tr('filter_supported')} ({patterns});;{tr('filter_all')} (*)"
-        paths, _ = QFileDialog.getOpenFileNames(self, tr("dlg_pick_files"), "", filters)
+        paths, _ = QFileDialog.getOpenFileNames(self, tr("dlg_pick_files"), self._last_dir, filters)
+        if paths:
+            self._last_dir = str(Path(paths[0]).parent)
         for p in paths:
             path = Path(p)
             if get_input_kind(path) != "unknown":
@@ -268,8 +404,9 @@ class MainWindow(QMainWindow):
         self._refresh_input_label()
 
     def _pick_folder(self):
-        folder = QFileDialog.getExistingDirectory(self, tr("dlg_pick_folder"))
+        folder = QFileDialog.getExistingDirectory(self, tr("dlg_pick_folder"), self._last_dir)
         if folder:
+            self._last_dir = str(Path(folder).parent)
             self._scan_folder(Path(folder))
             self._refresh_input_label()
 
@@ -287,17 +424,51 @@ class MainWindow(QMainWindow):
                 self._add_path(path, path.relative_to(folder))
 
     def _clear_inputs(self):
-        self.input_entries.clear()
+        self.file_list.clear()
         self._seen_paths.clear()
         self._default_parent = None
         self._refresh_input_label()
+
+    def _remove_selected(self):
+        if self._thread and self._thread.isRunning():
+            return
+        for item in self.file_list.selectedItems():
+            path, _ = item.data(Qt.ItemDataRole.UserRole)
+            self._seen_paths.discard(os.path.normcase(str(path.resolve())))
+            self.file_list.takeItem(self.file_list.row(item))
+        if self.file_list.count() == 0:
+            self._default_parent = None
+        self._refresh_input_label()
+
+    def _move_selected(self, delta: int):
+        rows = sorted(self.file_list.row(i) for i in self.file_list.selectedItems())
+        if not rows:
+            return
+        if delta < 0 and rows[0] == 0:
+            return
+        if delta > 0 and rows[-1] == self.file_list.count() - 1:
+            return
+        order = rows if delta < 0 else reversed(rows)
+        for r in order:
+            item = self.file_list.takeItem(r)
+            self.file_list.insertItem(r + delta, item)
+        self.file_list.clearSelection()
+        for r in rows:
+            self.file_list.item(r + delta).setSelected(True)
+        self.file_list.setCurrentRow(rows[0] + delta, QItemSelectionModel.SelectionFlag.NoUpdate)
+
+    def _sort_inputs(self):
+        self.file_list.sortItems(Qt.SortOrder.AscendingOrder)
 
     def dragEnterEvent(self, event):
         if event.mimeData().hasUrls():
             event.acceptProposedAction()
 
     def dropEvent(self, event):
-        for url in event.mimeData().urls():
+        self._add_urls(list(event.mimeData().urls()))
+
+    def _add_urls(self, urls):
+        for url in urls:
             if not url.isLocalFile():
                 continue
             path = Path(url.toLocalFile())
@@ -319,10 +490,15 @@ class MainWindow(QMainWindow):
         self.input_label.setText(tr("input_count", n=len(self.input_entries), kinds=kind_text))
 
     def _pick_output_folder(self):
-        folder = QFileDialog.getExistingDirectory(self, tr("dlg_pick_output"))
+        folder = QFileDialog.getExistingDirectory(
+            self, tr("dlg_pick_output"), str(self.output_parent or self._last_dir or ""))
         if folder:
-            self.output_parent = Path(folder)
-            self.output_label.setText(str(self.output_parent))
+            self._set_output_parent(Path(folder))
+
+    def _set_output_parent(self, folder: Optional[Path]):
+        self.output_parent = folder
+        self.output_label.setText(str(folder) if folder else tr("output_default"))
+        self.btn_reset_output.setVisible(folder is not None)
 
     def _on_mode_changed(self, *_):
         mode = self.mode_combo.currentData()
@@ -433,6 +609,7 @@ class MainWindow(QMainWindow):
         if not jobs:
             QMessageBox.warning(self, tr("no_jobs_t"), tr("no_jobs"))
             return
+        self._save_settings()
         base_output = self._base_output()
         try:
             base_output.mkdir(parents=True, exist_ok=True)
@@ -458,7 +635,8 @@ class MainWindow(QMainWindow):
 
     def _set_running(self, running: bool):
         for w in (self.btn_start, self.btn_files, self.btn_folder, self.btn_clear,
-                  self.btn_output, self.mode_combo):
+                  self.btn_output, self.btn_reset_output, self.mode_combo, self.file_list,
+                  self.btn_up, self.btn_down, self.btn_sort, self.btn_remove):
             w.setEnabled(not running)
         self.btn_cancel.setEnabled(running)
         if running:
@@ -499,6 +677,7 @@ class MainWindow(QMainWindow):
                 return
             self._thread.cancel()
             self._thread.wait(5000)
+        self._save_settings()
         event.accept()
 
 

@@ -46,12 +46,13 @@ Konversi Word/Excel/PowerPoint ke PDF di Mac butuh [LibreOffice](https://www.lib
 
 ## Cara pakai
 
-1. **Pilih File** atau **Pilih Folder**, atau seret file/folder ke jendela.
-2. Pilih **Aksi**: Konversi, Gabung jadi 1 PDF, Pisah PDF per halaman, atau Kompres PDF.
-3. Untuk Konversi, centang format output.
-4. Klik **Mulai**. Hasil masuk ke folder `Hasil` di sebelah file input, atau ke folder yang dipilih lewat **Pilih Folder Output**.
+1. **Pilih File** atau **Pilih Folder**, atau seret file/folder ke jendela. File muncul di daftar.
+2. Atur daftar kalau perlu: seret untuk mengubah urutan (atau pakai **Naik**/**Turun**), **Hapus** atau tombol Delete untuk membuang file, **Urutkan A-Z** untuk mengurutkan nama. Urutan ini dipakai saat Gabung PDF.
+3. Pilih **Aksi**: Konversi, Gabung jadi 1 PDF, Pisah PDF per halaman, atau Kompres PDF.
+4. Untuk Konversi, centang format output.
+5. Klik **Mulai**. Hasil masuk ke folder `Hasil` di sebelah file input, atau ke folder yang dipilih lewat **Pilih Folder Output** (tombol **Default** mengembalikannya).
 
-File asli tidak pernah ditimpa.
+Pengaturan terakhir (aksi, format, folder output, DPI, kualitas, ukuran jendela) diingat untuk pemakaian berikutnya. File asli tidak pernah ditimpa.
 
 ## Untuk developer
 
@@ -60,6 +61,7 @@ python -m venv .venv
 .venv/bin/pip install -r requirements.txt     # Windows: .venv\Scripts\pip ...
 python main.py                                # jalankan
 python main.py --selftest                     # uji semua konversi tanpa jendela
+python main.py --guitest hasil-uji            # uji jendela + screenshot ke folder hasil-uji
 ```
 
 Build lokal: `build.bat` (Windows) atau `./build_mac.sh` (macOS).
