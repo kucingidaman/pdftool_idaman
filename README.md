@@ -63,8 +63,8 @@ Build lokal: `build.bat` (Windows) atau `./build_mac.sh` (macOS).
 Build otomatis: setiap push ke `master` membuat build Windows dan macOS di tab **Actions**. Untuk menerbitkan rilis baru:
 
 ```
-git tag v1.0.1
-git push origin v1.0.1
+git tag v1.1.1
+git push origin v1.1.1
 ```
 
 GitHub Actions membuat exe/app, menguji dengan `--selftest`, lalu mengunggahnya ke Releases.
