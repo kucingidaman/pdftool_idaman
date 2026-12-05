@@ -43,15 +43,8 @@ jobs:
           path: PDFOfficeConverter-Windows.exe
 
   macos:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - runner: macos-latest       # Apple Silicon (M1/M2/M3/M4)
-            arch: AppleSilicon
-          - runner: macos-15-intel     # Mac Intel
-            arch: Intel
-    runs-on: ${{ matrix.runner }}
+    # Apple Silicon (M1/M2/M3/M4). PyMuPDF tidak menyediakan build Mac Intel.
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -77,17 +70,16 @@ jobs:
           ln -s /Applications dmg/Applications
           for i in 1 2 3; do
             hdiutil create -volname "PDF Office Converter" -srcfolder dmg -ov -format UDZO \
-              PDFOfficeConverter-macOS-${{ matrix.arch }}.dmg && break
+              PDFOfficeConverter-macOS.dmg && break
             sleep 5
           done
       - uses: actions/upload-artifact@v4
         with:
-          name: PDFOfficeConverter-macOS-${{ matrix.arch }}
-          path: PDFOfficeConverter-macOS-${{ matrix.arch }}.dmg
+          name: PDFOfficeConverter-macOS
+          path: PDFOfficeConverter-macOS.dmg
 
   release:
-    # Tetap rilis walau build Mac Intel gagal; file yang berhasil tetap diunggah.
-    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/v') && needs.windows.result == 'success' }}
+    if: startsWith(github.ref, 'refs/tags/v')
     needs: [windows, macos]
     runs-on: ubuntu-latest
     steps:
@@ -105,7 +97,6 @@ jobs:
             ## Download
             Cukup unduh **satu file** sesuai komputer:
             - **Windows**: `PDFOfficeConverter-Windows.exe` -> klik dua kali
-            - **Mac (M1/M2/M3/M4)**: `PDFOfficeConverter-macOS-AppleSilicon.dmg`
-            - **Mac Intel lama**: `PDFOfficeConverter-macOS-Intel.dmg`
+            - **Mac (M1/M2/M3/M4)**: `PDFOfficeConverter-macOS.dmg`
 
             Cara membuka di Mac dan Windows pertama kali: lihat README.
