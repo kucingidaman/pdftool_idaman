@@ -21,3 +21,6 @@ contoh*/
 Thumbs.db
 ehthumbs.db
 Desktop.ini
+
+# macOS
+.DS_Store

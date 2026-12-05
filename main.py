@@ -1,4 +1,9 @@
-from src.gui import main
+import multiprocessing
+import sys
 
 if __name__ == "__main__":
-    main()
+    # Wajib paling awal: proses worker di build PyInstaller (Windows/macOS) berhenti di sini.
+    multiprocessing.freeze_support()
+    from src.gui import main
+
+    sys.exit(main())

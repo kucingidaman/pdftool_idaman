@@ -6,5 +6,5 @@ openpyxl==3.1.5
 python-pptx==1.0.2
 pdf2docx==0.5.13
 pdfplumber==0.11.11
-pywin32==312
+pywin32==312; sys_platform == "win32"
 pyinstaller==6.22.3

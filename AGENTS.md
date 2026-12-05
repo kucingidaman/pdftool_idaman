@@ -1,18 +1,25 @@
 # AGENTS.md
 
 ## Project
-PDF & Office Converter desktop app for Windows. Built with Python 3.14, PySide6, PyMuPDF, Pillow, python-docx, openpyxl, python-pptx, pdf2docx, pdfplumber, pywin32, PyInstaller.
+PDF & Office Converter, aplikasi desktop untuk Windows dan macOS (Linux juga jalan). Python 3.12+, PySide6, PyMuPDF, Pillow, python-docx, openpyxl, python-pptx, pdf2docx, pdfplumber, pywin32 (hanya Windows), PyInstaller.
 
 ## Commands
-- Build exe: `build.bat`
-- Run exe: `dist\PDFOfficeConverter.exe`
-- Install deps: `.venv\Scripts\python.exe -m pip install -r requirements.txt`
+- Jalankan dari source: `python main.py`
+- Build Windows: `build.bat` -> `dist\PDFOfficeConverter.exe`
+- Build macOS: `./build_mac.sh` -> `dist/PDFOfficeConverter.app`
+- Install deps: `.venv\Scripts\python.exe -m pip install -r requirements.txt` (macOS: `.venv/bin/python -m pip install -r requirements.txt`)
+
+## Struktur
+- `src/converters.py`: semua logika konversi, tanpa Qt. `run_job()` dijalankan di proses worker.
+- `src/gui.py`: jendela PySide6. Job dikirim ke `ProcessPoolExecutor` (spawn).
+- `main.py`: entry point. `multiprocessing.freeze_support()` harus tetap paling awal, kalau tidak build PyInstaller membuka jendela berulang.
 
 ## Git
 - Remote: https://github.com/kucingidaman/pdftool_idaman
 - Push source updates to `master` after every change.
-- Exe is not committed to repo (too large). Upload exe as GitHub release asset instead.
+- Exe/app is not committed to repo (too large). Upload as GitHub release asset instead.
 
 ## Notes
-- Office to PDF requires Microsoft Office installed.
+- Office ke PDF: Windows pakai Microsoft Office (COM), fallback LibreOffice. macOS/Linux pakai LibreOffice. Path soffice bisa di-set lewat env `SOFFICE_PATH`.
 - Batch folder conversion preserves directory structure.
+- File sumber tidak pernah ditimpa; nama yang bentrok diberi akhiran `_1`, `_2`, dst.
