@@ -2,7 +2,7 @@
 
 Aplikasi desktop untuk Windows dan macOS: konversi PDF, gambar, dan file Office, plus gabung, pisah, dan kompres PDF. Bisa banyak file sekaligus, struktur folder tetap dipertahankan.
 
-Versi 2 ditulis ulang dengan Rust: file sekitar 10 kali lebih kecil dan langsung terbuka (versi 1 perlu beberapa detik). Mesin PDF-nya tetap MuPDF, jadi kualitas hasil sama.
+Versi 2 ditulis ulang dengan Rust: file jauh lebih kecil (Windows 19 MB, Mac 7 MB; versi 1 sekitar 200 MB) dan langsung terbuka (versi 1 perlu beberapa detik). Mesin PDF-nya tetap MuPDF, jadi kualitas hasil sama.
 
 Tampilan otomatis memakai Bahasa Indonesia kalau bahasa sistem Indonesia/Melayu, selain itu English.
 
