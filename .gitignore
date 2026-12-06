@@ -24,3 +24,7 @@ Desktop.ini
 
 # macOS
 .DS_Store
+
+# Rust
+rust/target/
+rust/app/gen/

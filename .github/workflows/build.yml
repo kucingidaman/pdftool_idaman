@@ -1,7 +1,9 @@
 name: Build
 
-# Push ke master: build + uji, hasil bisa diunduh di tab Actions (Artifacts).
-# Push tag v* (mis. v1.0.0): build + uji + terbitkan di halaman Releases.
+# Versi Rust (v2.x).
+# Push ke master: uji + build, hasil bisa diunduh di tab Actions (Artifacts).
+# Push tag v* (mis. v2.0.0): uji + build + terbitkan di halaman Releases.
+# Versi Python lama (v1.x): workflow terpisah build-python.yml, jalan manual.
 on:
   push:
     branches: [master]
@@ -12,32 +14,47 @@ on:
 permissions:
   contents: write
 
+env:
+  CARGO_TERM_COLOR: always
+
 jobs:
+  test:
+    # Semua konversi diuji di Linux (tanpa tampilan).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+      - name: Install libclang
+        run: sudo apt-get update && sudo apt-get install -y libclang-dev
+      - name: cargo test
+        working-directory: rust
+        run: cargo test -p pdftool-core --release
+
   windows:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
         with:
-          python-version: "3.13"
-          cache: pip
-      - name: Install dependencies
-        run: python -m pip install -r requirements.txt
+          workspaces: rust
       - name: Build exe
-        run: >
-          python -m PyInstaller --noconfirm --onefile --windowed
-          --name PDFOfficeConverter
-          --hidden-import win32com.client --hidden-import pythoncom
-          main.py
+        working-directory: rust
+        run: cargo build --release -p pdfofficeconverter
       - name: Self test
         shell: pwsh
         run: |
-          $p = Start-Process -FilePath dist\PDFOfficeConverter.exe -ArgumentList "--selftest" -Wait -PassThru -NoNewWindow
+          $p = Start-Process -FilePath rust\target\release\PDFOfficeConverter.exe -ArgumentList "--selftest","selftest-output" -Wait -PassThru -NoNewWindow
+          Get-Content selftest-output\selftest-log.txt -ErrorAction SilentlyContinue
           if ($p.ExitCode -ne 0) { throw "selftest failed: $($p.ExitCode)" }
       - name: GUI test
         shell: pwsh
         run: |
-          $p = Start-Process -FilePath dist\PDFOfficeConverter.exe -ArgumentList "--guitest","guitest-output" -Wait -PassThru -NoNewWindow
+          $p = Start-Process -FilePath rust\target\release\PDFOfficeConverter.exe -ArgumentList "--guitest","guitest-output" -PassThru -NoNewWindow
+          if (-not $p.WaitForExit(300000)) { $p.Kill(); Write-Host "timeout" }
           Get-Content guitest-output\guitest-log.txt -ErrorAction SilentlyContinue
           if ($p.ExitCode -ne 0) { throw "guitest failed: $($p.ExitCode)" }
       - uses: actions/upload-artifact@v4
@@ -47,131 +64,104 @@ jobs:
           path: guitest-output
       - name: Package
         shell: pwsh
-        run: Copy-Item dist\PDFOfficeConverter.exe PDFOfficeConverter-Windows.exe
+        run: |
+          Copy-Item rust\target\release\PDFOfficeConverter.exe PDFOfficeConverter-Windows.exe
+          "{0:N1} MB" -f ((Get-Item PDFOfficeConverter-Windows.exe).Length / 1MB)
       - uses: actions/upload-artifact@v4
         with:
           name: PDFOfficeConverter-Windows
           path: PDFOfficeConverter-Windows.exe
 
   macos:
-    # Mac Apple Silicon (M1/M2/M3/M4)
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
-          cache: pip
-      - name: Install dependencies
-        run: python -m pip install -r requirements.txt
-      - name: Build app
-        run: |
-          python -m PyInstaller --noconfirm --windowed \
-            --name PDFOfficeConverter \
-            --osx-bundle-identifier id.kucingidaman.pdfofficeconverter \
-            main.py
-          codesign --force --deep --sign - dist/PDFOfficeConverter.app
-      - name: Self test
-        run: dist/PDFOfficeConverter.app/Contents/MacOS/PDFOfficeConverter --selftest
-      - name: GUI test
-        run: |
-          set +e
-          dist/PDFOfficeConverter.app/Contents/MacOS/PDFOfficeConverter --guitest guitest-output
-          code=$?
-          cat guitest-output/guitest-log.txt || true
-          exit $code
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: guitest-macOS-AppleSilicon
-          path: guitest-output
-      - name: Package (.dmg)
-        run: |
-          # Satu file .dmg: buka, lalu seret aplikasi ke Applications.
-          mkdir -p dmg
-          cp -R dist/PDFOfficeConverter.app dmg/
-          ln -s /Applications dmg/Applications
-          for i in 1 2 3; do
-            hdiutil create -volname "PDF Office Converter" -srcfolder dmg -ov -format UDZO \
-              PDFOfficeConverter-macOS-AppleSilicon.dmg && break
-            sleep 5
-          done
-      - uses: actions/upload-artifact@v4
-        with:
-          name: PDFOfficeConverter-macOS-AppleSilicon
-          path: PDFOfficeConverter-macOS-AppleSilicon.dmg
-
-  macos-intel:
-    # Mac Intel (mis. MacBook 2018), macOS 12 Monterey ke atas.
-    runs-on: macos-15-intel
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Mac Apple Silicon (M1/M2/M3/M4)
+          - name: AppleSilicon
+            runner: macos-latest
+          # Mac Intel (mis. MacBook 2018). Biner minimal macOS 10.15.
+          - name: Intel
+            runner: macos-15-intel
+    runs-on: ${{ matrix.runner }}
     env:
-      MACOSX_DEPLOYMENT_TARGET: "12.0"
+      MACOSX_DEPLOYMENT_TARGET: "10.15"
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
         with:
-          python-version: "3.13"
-      - name: Install dependencies (wheel untuk macOS 12 Intel)
-        run: |
-          # Paksa wheel yang jalan di macOS 12, bukan yang dioptimalkan untuk macOS runner.
-          python -m pip download -r requirements-macos-intel.txt -d wheels \
-            --platform macosx_12_0_x86_64 --only-binary=:all: \
-            --python-version 3.13 --implementation cp
-          python -m pip install --no-index --find-links wheels -r requirements-macos-intel.txt
-          python -m pip install pyinstaller==6.22.3
+          workspaces: rust
+          key: ${{ matrix.name }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - name: Build app
+        working-directory: rust/app
         run: |
-          python -m PyInstaller --noconfirm --windowed \
-            --name PDFOfficeConverter \
-            --osx-bundle-identifier id.kucingidaman.pdfofficeconverter \
-            main.py
-          codesign --force --deep --sign - dist/PDFOfficeConverter.app
+          npx --yes @tauri-apps/cli@2 build --bundles app
+          APP=../target/release/bundle/macos/PDFOfficeConverter.app
+          codesign --force --deep --sign - "$APP"
+          du -sh "$APP"
       - name: Cek versi macOS minimum
         run: |
-          # Gagal kalau ada library yang butuh macOS lebih baru dari 12.
+          # Gagal kalau ada biner yang butuh macOS lebih baru dari 10.15.
           worst=0
           while IFS= read -r -d '' f; do
             file -b "$f" | grep -q Mach-O || continue
             v=$(otool -l "$f" 2>/dev/null | awk '/LC_BUILD_VERSION/{b=1} b&&/minos/{print $2; exit} /LC_VERSION_MIN_MACOSX/{m=1} m&&/version/{print $2; exit}')
             [ -z "$v" ] && continue
-            major=${v%%.*}
-            if [ "$major" -gt 12 ]; then echo "TERLALU BARU: $v $f"; worst=1; fi
-          done < <(find dist/PDFOfficeConverter.app -type f -print0)
-          [ "$worst" -eq 0 ] && echo "Semua biner jalan di macOS 12+"
+            echo "$v $f"
+            major=${v%%.*}; rest=${v#*.}; minor=${rest%%.*}
+            if [ "$major" -gt 10 ] || { [ "$major" -eq 10 ] && [ "$minor" -gt 15 ]; }; then
+              if [ "${{ matrix.name }}" = "Intel" ]; then echo "TERLALU BARU: $v $f"; worst=1; fi
+            fi
+          done < <(find rust/target/release/bundle/macos/PDFOfficeConverter.app -type f -print0)
           exit $worst
       - name: Self test
-        run: dist/PDFOfficeConverter.app/Contents/MacOS/PDFOfficeConverter --selftest
+        run: |
+          set +e
+          APP=rust/target/release/bundle/macos/PDFOfficeConverter.app/Contents/MacOS/PDFOfficeConverter
+          "$APP" --selftest selftest-output
+          code=$?
+          exit $code
       - name: GUI test
         run: |
           set +e
-          dist/PDFOfficeConverter.app/Contents/MacOS/PDFOfficeConverter --guitest guitest-output
+          APP=rust/target/release/bundle/macos/PDFOfficeConverter.app/Contents/MacOS/PDFOfficeConverter
+          "$APP" --guitest guitest-output &
+          pid=$!
+          ( sleep 300; kill $pid 2>/dev/null ) &
+          wait $pid
           code=$?
           cat guitest-output/guitest-log.txt || true
           exit $code
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: guitest-macOS-Intel
+          name: guitest-macOS-${{ matrix.name }}
           path: guitest-output
       - name: Package (.dmg)
         run: |
+          # Satu file .dmg: buka, lalu seret aplikasi ke Applications.
           mkdir -p dmg
-          cp -R dist/PDFOfficeConverter.app dmg/
+          cp -R rust/target/release/bundle/macos/PDFOfficeConverter.app dmg/
           ln -s /Applications dmg/Applications
+          OUT=PDFOfficeConverter-macOS-${{ matrix.name }}.dmg
           for i in 1 2 3; do
-            hdiutil create -volname "PDF Office Converter" -srcfolder dmg -ov -format UDZO \
-              PDFOfficeConverter-macOS-Intel.dmg && break
+            hdiutil create -volname "PDF Office Converter" -srcfolder dmg -ov -format UDZO "$OUT" && break
             sleep 5
           done
+          ls -lh "$OUT"
       - uses: actions/upload-artifact@v4
         with:
-          name: PDFOfficeConverter-macOS-Intel
-          path: PDFOfficeConverter-macOS-Intel.dmg
+          name: PDFOfficeConverter-macOS-${{ matrix.name }}
+          path: PDFOfficeConverter-macOS-${{ matrix.name }}.dmg
 
   release:
     # Tetap rilis walau salah satu build Mac gagal; file yang berhasil tetap diunggah.
     if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/v') && needs.windows.result == 'success' }}
-    needs: [windows, macos, macos-intel]
+    needs: [test, windows, macos]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -188,8 +178,9 @@ jobs:
           body: |
             ## Download
             Cukup unduh **satu file** sesuai komputer:
-            - **Windows**: `PDFOfficeConverter-Windows.exe` -> klik dua kali
+            - **Windows 10/11**: `PDFOfficeConverter-Windows.exe` -> klik dua kali
             - **Mac M1/M2/M3/M4**: `PDFOfficeConverter-macOS-AppleSilicon.dmg`
-            - **Mac Intel (2012-2020, macOS 12 ke atas)**: `PDFOfficeConverter-macOS-Intel.dmg`
+            - **Mac Intel (mis. MacBook 2018), macOS 10.15 ke atas**: `PDFOfficeConverter-macOS-Intel.dmg`
 
+            Butuh PDF ke Word/Excel? Pakai versi 1.x (v1.1.0) di halaman Releases.
             Cara membuka di Mac dan Windows pertama kali: lihat README.

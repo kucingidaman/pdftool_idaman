@@ -1,0 +1,410 @@
+{
+ "app_name": {
+  "en": "PDF & Office Converter",
+  "id": "PDF & Office Converter"
+ },
+ "btn_add": {
+  "en": "Add files...",
+  "id": "Tambah file..."
+ },
+ "btn_cancel": {
+  "en": "Cancel",
+  "id": "Batal"
+ },
+ "btn_clear": {
+  "en": "Clear",
+  "id": "Kosongkan"
+ },
+ "btn_down": {
+  "en": "Move Down",
+  "id": "Turun"
+ },
+ "btn_files": {
+  "en": "Add Files",
+  "id": "Pilih File"
+ },
+ "btn_folder": {
+  "en": "Add Folder",
+  "id": "Pilih Folder"
+ },
+ "btn_open": {
+  "en": "Open Output Folder",
+  "id": "Buka Folder Hasil"
+ },
+ "btn_output": {
+  "en": "Choose Output Folder",
+  "id": "Pilih Folder Output"
+ },
+ "btn_remove": {
+  "en": "Remove",
+  "id": "Hapus"
+ },
+ "btn_reset_output": {
+  "en": "Default",
+  "id": "Default"
+ },
+ "btn_sort": {
+  "en": "Sort A-Z",
+  "id": "Urutkan A-Z"
+ },
+ "btn_start": {
+  "en": "Start",
+  "id": "Mulai"
+ },
+ "btn_up": {
+  "en": "Move Up",
+  "id": "Naik"
+ },
+ "cmp_high": {
+  "en": "High (smallest file)",
+  "id": "Tinggi (file kecil)"
+ },
+ "cmp_lossless": {
+  "en": "Lossless",
+  "id": "Lossless"
+ },
+ "cmp_medium": {
+  "en": "Medium",
+  "id": "Sedang"
+ },
+ "default_folder_name": {
+  "en": "Converted",
+  "id": "Hasil"
+ },
+ "dlg_pick_files": {
+  "en": "Add Files",
+  "id": "Pilih File"
+ },
+ "dlg_pick_folder": {
+  "en": "Add Folder",
+  "id": "Pilih Folder"
+ },
+ "dlg_pick_output": {
+  "en": "Choose Output Folder",
+  "id": "Pilih Folder Output"
+ },
+ "drop_hint": {
+  "en": "Drag files or folders here",
+  "id": "Seret file atau folder ke sini"
+ },
+ "err_cancelled": {
+  "en": "Cancelled",
+  "id": "Dibatalkan"
+ },
+ "err_compress": {
+  "en": "Compression failed: {err}",
+  "id": "Kompres gagal: {err}"
+ },
+ "err_empty_image": {
+  "en": "Image is empty",
+  "id": "Gambar kosong"
+ },
+ "err_empty_pdf": {
+  "en": "PDF has no pages",
+  "id": "PDF kosong"
+ },
+ "err_image": {
+  "en": "Cannot read image: {err}",
+  "id": "Gambar tidak bisa dibaca: {err}"
+ },
+ "err_lo_failed": {
+  "en": "LibreOffice failed: {detail}",
+  "id": "LibreOffice gagal: {detail}"
+ },
+ "err_lo_timeout": {
+  "en": "LibreOffice timed out (>10 min)",
+  "id": "LibreOffice timeout (>10 menit)"
+ },
+ "err_no_lo": {
+  "en": "Install LibreOffice (https://www.libreoffice.org) to convert Office files to PDF.",
+  "id": "Install LibreOffice (https://www.libreoffice.org) untuk konversi Office ke PDF."
+ },
+ "err_no_office": {
+  "en": "Install Microsoft Office or LibreOffice.",
+  "id": "Install Microsoft Office atau LibreOffice."
+ },
+ "err_no_pywin32": {
+  "en": "pywin32 not available",
+  "id": "pywin32 tidak tersedia"
+ },
+ "err_office_fmt": {
+  "en": "Unsupported Office format: {ext}",
+  "id": "Format Office tidak didukung: {ext}"
+ },
+ "err_open_pdf": {
+  "en": "Cannot open PDF: {err}",
+  "id": "PDF tidak bisa dibuka: {err}"
+ },
+ "err_password": {
+  "en": "PDF is password-protected",
+  "id": "PDF terkunci password"
+ },
+ "err_render": {
+  "en": "Failed to render page {page}: {err}",
+  "id": "Gagal merender halaman {page}: {err}"
+ },
+ "err_to_pdf": {
+  "en": "Cannot convert to PDF: {name}",
+  "id": "Tidak bisa diubah ke PDF: {name}"
+ },
+ "err_unknown_job": {
+  "en": "Unknown job: {t}",
+  "id": "Job tidak dikenal: {t}"
+ },
+ "err_unsupported": {
+  "en": "{name}: conversion to {fmt} is not supported",
+  "id": "{name}: konversi ke {fmt} tidak didukung"
+ },
+ "err_write": {
+  "en": "Cannot write file: {err}",
+  "id": "Gagal menulis file: {err}"
+ },
+ "filter_all": {
+  "en": "All files",
+  "id": "Semua file"
+ },
+ "filter_supported": {
+  "en": "Supported files",
+  "id": "File didukung"
+ },
+ "grp_format": {
+  "en": "Output Format",
+  "id": "Format Output"
+ },
+ "grp_input": {
+  "en": "Input",
+  "id": "Input"
+ },
+ "grp_mode": {
+  "en": "Mode",
+  "id": "Mode"
+ },
+ "grp_output": {
+  "en": "Output",
+  "id": "Output"
+ },
+ "grp_settings": {
+  "en": "Settings",
+  "id": "Pengaturan"
+ },
+ "input_count": {
+  "en": "{n} files ({kinds})",
+  "id": "{n} file ({kinds})"
+ },
+ "input_count_1": {
+  "en": "{n} file ({kinds})",
+  "id": "{n} file ({kinds})"
+ },
+ "input_empty": {
+  "en": "No files yet. Add files or a folder, or drag them onto this window.",
+  "id": "Belum ada file. Pilih file/folder atau seret ke jendela ini."
+ },
+ "kind_image": {
+  "en": "images",
+  "id": "gambar"
+ },
+ "kind_office": {
+  "en": "Office",
+  "id": "Office"
+ },
+ "kind_pdf": {
+  "en": "PDF",
+  "id": "PDF"
+ },
+ "kind_unknown": {
+  "en": "other",
+  "id": "lainnya"
+ },
+ "lbl_action": {
+  "en": "Action:",
+  "id": "Aksi:"
+ },
+ "lbl_compress": {
+  "en": "Compression:",
+  "id": "Kompresi:"
+ },
+ "lbl_dpi": {
+  "en": "DPI:",
+  "id": "DPI:"
+ },
+ "lbl_folder_name": {
+  "en": "Output folder name:",
+  "id": "Nama folder output:"
+ },
+ "lbl_quality": {
+  "en": "JPG quality:",
+  "id": "Kualitas JPG:"
+ },
+ "lbl_threads": {
+  "en": "Parallel jobs:",
+  "id": "Proses paralel:"
+ },
+ "lbl_workers": {
+  "en": "Parallel jobs:",
+  "id": "Proses paralel:"
+ },
+ "log_cancel": {
+  "en": "Cancelling... jobs already running will finish first.",
+  "id": "Membatalkan... job yang sedang berjalan diselesaikan dulu."
+ },
+ "log_cancelled": {
+  "en": "Cancelled: {ok} succeeded, {fail} failed, {sec} s.",
+  "id": "Dibatalkan: {ok} berhasil, {fail} gagal, {sec} detik."
+ },
+ "log_done": {
+  "en": "Done: {ok} succeeded, {fail} failed, {sec} s.",
+  "id": "Selesai: {ok} berhasil, {fail} gagal, {sec} detik."
+ },
+ "log_fail": {
+  "en": "FAILED {name}: {err}",
+  "id": "GAGAL  {name}: {err}"
+ },
+ "log_ok": {
+  "en": "OK     {msg}",
+  "id": "OK     {msg}"
+ },
+ "log_output": {
+  "en": "Output: {path}",
+  "id": "Output: {path}"
+ },
+ "log_placeholder": {
+  "en": "Progress appears here. You can also drag files or folders onto this window.",
+  "id": "Log muncul di sini. Bisa juga seret file/folder ke jendela ini."
+ },
+ "log_start": {
+  "en": "Starting {n} jobs, {w} at a time...",
+  "id": "Memulai {n} job, {w} sekaligus..."
+ },
+ "log_start_1": {
+  "en": "Starting 1 job...",
+  "id": "Memulai 1 job..."
+ },
+ "mode_compress": {
+  "en": "Compress PDF",
+  "id": "Kompres PDF"
+ },
+ "mode_convert": {
+  "en": "Convert",
+  "id": "Konversi"
+ },
+ "mode_merge": {
+  "en": "Merge into one PDF",
+  "id": "Gabung jadi 1 PDF"
+ },
+ "mode_split": {
+  "en": "Split PDF into pages",
+  "id": "Pisah PDF per halaman"
+ },
+ "no_jobs": {
+  "en": "None of the files can be processed with these options.",
+  "id": "Tidak ada file yang bisa diproses dengan pilihan ini."
+ },
+ "no_jobs_t": {
+  "en": "Nothing to do",
+  "id": "Tidak ada job"
+ },
+ "note_no_office_formats": {
+  "en": "Need PDF to Word/Excel? Use version 1.x from the Releases page.",
+  "id": "Butuh PDF ke Word/Excel? Pakai versi 1.x di halaman Releases."
+ },
+ "office_ask": {
+  "en": "Converting Office files needs an extra app.\n{hint}\n\nContinue without the Office files?",
+  "id": "Konversi file Office butuh aplikasi tambahan.\n{hint}\n\nLanjut tanpa file Office?"
+ },
+ "office_hint_other": {
+  "en": "Install LibreOffice from libreoffice.org (free).",
+  "id": "Install LibreOffice dari libreoffice.org (gratis)."
+ },
+ "office_hint_win": {
+  "en": "Install Microsoft Office or LibreOffice.",
+  "id": "Install Microsoft Office atau LibreOffice."
+ },
+ "office_t": {
+  "en": "Office to PDF",
+  "id": "Office ke PDF"
+ },
+ "out_err": {
+  "en": "Cannot create the output folder:\n{err}",
+  "id": "Tidak bisa membuat folder output:\n{err}"
+ },
+ "out_err_t": {
+  "en": "Output folder",
+  "id": "Folder output"
+ },
+ "output_default": {
+  "en": "Not set (default: next to the input files)",
+  "id": "Belum dipilih (default: di sebelah file/folder input)"
+ },
+ "quit_ask": {
+  "en": "A job is still running. Cancel it and quit?",
+  "id": "Proses masih berjalan. Batalkan dan keluar?"
+ },
+ "quit_t": {
+  "en": "Quit",
+  "id": "Keluar"
+ },
+ "res_compress": {
+  "en": "Compressed {name}: {before} -> {after} (-{pct}%)",
+  "id": "Kompres {name}: {before} -> {after} (-{pct}%)"
+ },
+ "res_convert": {
+  "en": "{name} -> {fmt} ({n} files)",
+  "id": "{name} -> {fmt} ({n} file)"
+ },
+ "res_convert_1": {
+  "en": "{name} -> {fmt} ({n} file)",
+  "id": "{name} -> {fmt} ({n} file)"
+ },
+ "res_merge": {
+  "en": "Merged {n} files -> {out}",
+  "id": "Gabung {n} file -> {out}"
+ },
+ "res_split": {
+  "en": "Split {name} -> {n} pages",
+  "id": "Pisah {name} -> {n} halaman"
+ },
+ "res_split_1": {
+  "en": "Split {name} -> {n} page",
+  "id": "Pisah {name} -> {n} halaman"
+ },
+ "tip_compress": {
+  "en": "Medium/High lower the resolution of images inside the PDF.",
+  "id": "Sedang/Tinggi memperkecil resolusi gambar di dalam PDF."
+ },
+ "tip_dpi": {
+  "en": "Resolution for PDF to image/PPTX. 150-200 for screen, 300 for print.",
+  "id": "Resolusi PDF ke gambar/PPTX. 150-200 cukup untuk layar, 300 untuk cetak."
+ },
+ "tip_list": {
+  "en": "Drag to reorder (used when merging). Press Delete to remove.",
+  "id": "Seret untuk mengubah urutan (dipakai saat Gabung PDF). Tombol Delete untuk menghapus."
+ },
+ "tip_reset_output": {
+  "en": "Back to default: next to the input files",
+  "id": "Kembali ke default: di sebelah file/folder input"
+ },
+ "warn_format": {
+  "en": "Choose at least one output format.",
+  "id": "Pilih minimal satu format output."
+ },
+ "warn_format_t": {
+  "en": "Format",
+  "id": "Format"
+ },
+ "warn_name": {
+  "en": "Enter a valid output folder name.",
+  "id": "Isi nama folder output yang valid."
+ },
+ "warn_name_t": {
+  "en": "Folder name",
+  "id": "Nama folder"
+ },
+ "warn_no_input": {
+  "en": "Add some files or a folder first.",
+  "id": "Pilih file atau folder dulu."
+ },
+ "warn_no_input_t": {
+  "en": "No input",
+  "id": "Input kosong"
+ }
+}

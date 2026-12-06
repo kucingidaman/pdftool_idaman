@@ -1,0 +1,24 @@
+[package]
+name = "pdfofficeconverter"
+description = "PDF & Office Converter"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "PDFOfficeConverter"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+pdftool-core = { path = "../core" }
+# custom-protocol: UI selalu dari file bawaan (tanpa server dev), juga saat `cargo build` biasa.
+tauri = { version = "2", features = ["custom-protocol"] }
+tauri-plugin-dialog = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rayon = "1.10"
+sys-locale = "0.3"
+tempfile = "3"

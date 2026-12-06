@@ -1,0 +1,39 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "PDFOfficeConverter",
+  "mainBinaryName": "PDFOfficeConverter",
+  "version": "2.0.0",
+  "identifier": "com.kucingidaman.pdfofficeconverter",
+  "build": {
+    "frontendDist": "ui"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "PDF & Office Converter",
+        "width": 900,
+        "height": 820,
+        "minWidth": 760,
+        "minHeight": 640,
+        "dragDropEnabled": true,
+        "visible": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["dmg", "app"],
+    "category": "Productivity",
+    "shortDescription": "Convert, merge, split and compress PDFs",
+    "copyright": "AGPL-3.0",
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
+    "macOS": {
+      "minimumSystemVersion": "10.15"
+    }
+  }
+}

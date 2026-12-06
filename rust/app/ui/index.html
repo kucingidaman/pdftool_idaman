@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDF &amp; Office Converter</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+  <header class="top">
+    <h1 data-t="app_name">PDF &amp; Office Converter</h1>
+    <span id="version" class="muted"></span>
+  </header>
+
+  <section class="group grow" id="grp-input">
+    <h2 data-t="grp_input"></h2>
+    <div class="row">
+      <button id="btn-files" data-t="btn_files"></button>
+      <button id="btn-folder" data-t="btn_folder"></button>
+    </div>
+    <div id="list" class="list" tabindex="0" role="listbox" aria-multiselectable="true">
+      <div id="list-empty" class="list-empty" data-t="drop_hint"></div>
+    </div>
+    <div class="row">
+      <span id="input-label" class="muted fill"></span>
+      <button id="btn-up" data-t="btn_up"></button>
+      <button id="btn-down" data-t="btn_down"></button>
+      <button id="btn-sort" data-t="btn_sort"></button>
+      <button id="btn-remove" data-t="btn_remove"></button>
+      <button id="btn-clear" data-t="btn_clear"></button>
+    </div>
+  </section>
+
+  <div class="cols">
+    <section class="group">
+      <h2 data-t="grp_mode"></h2>
+      <div class="row">
+        <label for="mode" data-t="lbl_action"></label>
+        <select id="mode">
+          <option value="convert" data-t="mode_convert"></option>
+          <option value="merge" data-t="mode_merge"></option>
+          <option value="split" data-t="mode_split"></option>
+          <option value="compress" data-t="mode_compress"></option>
+        </select>
+      </div>
+    </section>
+
+    <section class="group" id="grp-format">
+      <h2 data-t="grp_format"></h2>
+      <div class="row">
+        <label class="check"><input type="checkbox" name="fmt" value="png"> PNG</label>
+        <label class="check"><input type="checkbox" name="fmt" value="jpg"> JPG</label>
+        <label class="check"><input type="checkbox" name="fmt" value="pdf"> PDF</label>
+        <label class="check"><input type="checkbox" name="fmt" value="pptx"> PPTX</label>
+      </div>
+      <p class="note muted" data-t="note_no_office_formats"></p>
+    </section>
+  </div>
+
+  <section class="group">
+    <h2 data-t="grp_output"></h2>
+    <div class="row">
+      <label for="folder-name" data-t="lbl_folder_name"></label>
+      <input id="folder-name" type="text" class="fill" spellcheck="false">
+    </div>
+    <div class="row">
+      <button id="btn-output" data-t="btn_output"></button>
+      <span id="output-label" class="path fill"></span>
+      <button id="btn-reset-output" data-t="btn_reset_output" data-tip="tip_reset_output" hidden></button>
+    </div>
+  </section>
+
+  <section class="group">
+    <h2 data-t="grp_settings"></h2>
+    <div class="row wrap">
+      <label for="dpi" data-t="lbl_dpi" data-tip="tip_dpi"></label>
+      <input id="dpi" type="number" min="72" max="1200" step="1" value="200" data-tip="tip_dpi">
+      <label for="quality" data-t="lbl_quality"></label>
+      <input id="quality" type="number" min="50" max="100" step="1" value="90">
+      <label for="compress" data-t="lbl_compress" data-tip="tip_compress"></label>
+      <select id="compress" data-tip="tip_compress">
+        <option value="medium" data-t="cmp_medium"></option>
+        <option value="high" data-t="cmp_high"></option>
+        <option value="lossless" data-t="cmp_lossless"></option>
+      </select>
+      <label for="workers" data-t="lbl_threads"></label>
+      <input id="workers" type="number" min="1" step="1" value="2">
+    </div>
+  </section>
+
+  <div class="row actions">
+    <button id="btn-start" class="primary fill" data-t="btn_start"></button>
+    <button id="btn-cancel" data-t="btn_cancel" disabled></button>
+    <button id="btn-open" data-t="btn_open" disabled></button>
+  </div>
+
+  <div class="progress"><div id="progress-bar"></div><span id="progress-text">0 / 0</span></div>
+  <div id="log" class="log" data-placeholder=""></div>
+</main>
+
+<div id="modal" class="modal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true">
+    <h3 id="modal-title"></h3>
+    <p id="modal-text"></p>
+    <div id="modal-buttons" class="row end"></div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script src="guitest.js"></script>
+</body>
+</html>

@@ -18,10 +18,10 @@ Calm, precise, trustworthy. No decoration that does not help the task.
 - Error: #B91C1C
 
 ## Typography
-- Font: Segoe UI (system)
+- Font: system UI font (Segoe UI on Windows, San Francisco on macOS)
 - Headings: 600 weight
 - Body: 400 weight
-- Mono: Consolas for paths and logs
+- Mono: system monospace (Consolas / SF Mono / Menlo) for paths, file list and logs
 
 ## Mood
 Focused, reliable, quiet. The accent red marks the primary action only.
