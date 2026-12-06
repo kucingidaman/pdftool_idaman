@@ -23,7 +23,7 @@ fn make_pdf(path: &Path, sizes: &[(f32, f32)]) {
 }
 
 fn page_sizes(path: &Path) -> Vec<(f32, f32)> {
-    let doc = Document::open(path).unwrap();
+    let doc = Document::open(path.to_str().unwrap()).unwrap();
     (0..doc.page_count().unwrap())
         .map(|i| {
             let b = doc.load_page(i).unwrap().bounds().unwrap();
@@ -153,7 +153,7 @@ fn merge_keeps_order_and_bookmarks() {
         page_sizes(&out),
         vec![(400.0, 400.0), (144.0, 72.0), (200.0, 300.0), (300.0, 200.0), (100.0, 100.0), (144.0, 72.0)]
     );
-    let doc = Document::open(out.as_path()).unwrap();
+    let doc = Document::open(out.to_str().unwrap()).unwrap();
     let toc = doc.outlines().unwrap();
     let titles: Vec<_> = toc.iter().map(|o| o.title.as_str()).collect();
     assert_eq!(titles, ["b", "p", "a", "t"]);

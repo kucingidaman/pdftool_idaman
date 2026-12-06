@@ -47,7 +47,7 @@ fn dummy_ctx() -> Ctx<'static> {
 
 /// Teks tiap halaman (dipangkas).
 pub fn page_texts(path: &Path) -> Result<Vec<String>> {
-    let doc = Document::open(path)?;
+    let doc = Document::open(paths::path_str(path, &dummy_ctx())?)?;
     (0..doc.page_count()?)
         .map(|i| Ok(doc.load_page(i)?.to_text_page(TextPageFlags::empty())?.to_text()?.trim().to_string()))
         .collect()

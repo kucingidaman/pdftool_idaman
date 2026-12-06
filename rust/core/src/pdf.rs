@@ -15,7 +15,7 @@ use crate::{file_name, image_conv, input_kind, office, paths, CompressLevel, Ctx
 
 /// Buka PDF; tolak dengan pesan jelas kalau rusak atau terkunci password.
 pub fn open(path: &Path, ctx: &Ctx) -> Result<Document> {
-    let doc = Document::open(path).map_err(|e| ctx.err("err_open_pdf", &[("err", e.to_string())]))?;
+    let doc = Document::open(paths::path_str(path, ctx)?).map_err(|e| ctx.err("err_open_pdf", &[("err", e.to_string())]))?;
     if doc.needs_password().unwrap_or(false) {
         return Err(ctx.err("err_password", &[]));
     }
@@ -23,7 +23,7 @@ pub fn open(path: &Path, ctx: &Ctx) -> Result<Document> {
 }
 
 pub fn open_pdf(path: &Path, ctx: &Ctx) -> Result<PdfDocument> {
-    let doc = PdfDocument::open(path).map_err(|e| ctx.err("err_open_pdf", &[("err", e.to_string())]))?;
+    let doc = PdfDocument::open(paths::path_str(path, ctx)?).map_err(|e| ctx.err("err_open_pdf", &[("err", e.to_string())]))?;
     if doc.needs_password().unwrap_or(false) {
         return Err(ctx.err("err_password", &[]));
     }

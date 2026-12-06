@@ -107,7 +107,7 @@ pub fn image_to_pdf_doc(path: &Path, ctx: &Ctx) -> Result<PdfDocument> {
 
     if format == Some(ImageFormat::Tiff) {
         // MuPDF membuka TIFF sebagai dokumen multi-halaman dan mengubahnya ke PDF.
-        let doc = Document::open(path).map_err(|e| ctx.err("err_image", &[("err", e.to_string())]))?;
+        let doc = Document::open(paths::path_str(path, ctx)?).map_err(|e| ctx.err("err_image", &[("err", e.to_string())]))?;
         let n = doc.page_count()?;
         if n > 0 {
             let pdf_doc = doc.convert_to_pdf(0, n - 1, 0)?;
